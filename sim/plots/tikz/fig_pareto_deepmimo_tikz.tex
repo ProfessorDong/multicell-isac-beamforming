@@ -1,0 +1,55 @@
+\documentclass[border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{pgfplots.groupplots}
+\definecolor{cblue}{HTML}{4477AA}
+\definecolor{cred}{HTML}{EE6677}
+\definecolor{cgreen}{HTML}{228833}
+\definecolor{cyellow}{HTML}{CCBB44}
+\definecolor{ccyan}{HTML}{66CCEE}
+\definecolor{cpurple}{HTML}{AA3377}
+\definecolor{cgrey}{HTML}{BBBBBB}
+\definecolor{corange}{HTML}{EE7733}
+\definecolor{cteal}{HTML}{44AA99}
+
+\pgfplotsset{
+  isac/.style={
+    width=2.86in, height=1.02in,
+    scale only axis,
+    tick label style={font=\fontsize{7.1}{8.4}\selectfont},
+    label style={font=\fontsize{8.2}{9.6}\selectfont},
+    legend style={font=\fontsize{6.4}{7.5}\selectfont, draw=black!30,
+                  fill=white, fill opacity=0.62, text opacity=1,
+                  inner sep=1.4pt, row sep=-1.2pt},
+    axis line style={line width=0.35pt, black!65},
+    tick style={line width=0.32pt, black!65},
+    grid style={line width=0.25pt, black!14},
+    major grid style={line width=0.25pt, black!14},
+    every axis plot/.append style={line width=0.7pt},
+    xlabel near ticks, ylabel near ticks,
+    grid=major,
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[isac, xlabel={Sensing utility $\log\det\mathbf{J}$ (nats)}, ylabel={Sum rate (bps/Hz)}, ymin=1.70, ymax=75.30, legend cell align=left, legend columns=3, legend image code/.code={\draw[mark repeat=2, mark phase=2, #1] plot coordinates {(0cm,0cm) (0.19cm,0cm) (0.38cm,0cm)};}, legend style={at={(0.5,-0.36)}, anchor=north, draw=none, fill=none, column sep=3pt}]
+\addplot[draw=none, fill=cblue, fill opacity=0.16, forget plot] coordinates {(-5.893,4.6652) (-6.6003,55.995) (-7.252,59.385) (-7.8338,60.68) (-8.3831,61.689) (-8.9292,62.439) (-9.5433,63.021) (-10.249,63.291) (-11.207,63.518) (-12.658,63.734) (-15.813,63.847) (-15.813,68.366) (-12.658,68.255) (-11.207,68.111) (-10.249,67.88) (-9.5433,67.551) (-8.9292,67.049) (-8.3831,66.318) (-7.8338,65.255) (-7.252,63.869) (-6.6003,60.408) (-5.893,5.1838)} \closedcycle;
+\addplot[cblue, line width=1.0pt, mark=square, mark size=1.1pt, mark repeat=2, mark options={fill=white, line width=0.5pt}] coordinates {(-5.893,4.9141) (-6.6003,58.209) (-7.252,61.638) (-7.8338,62.994) (-8.3831,64.026) (-8.9292,64.77) (-9.5433,65.31) (-10.249,65.611) (-11.207,65.84) (-12.658,66.027) (-15.813,66.133)};
+\addlegendentry{Wideband design}
+\addplot[cred, line width=1.0pt, mark=o, mark size=1.2pt, mark repeat=2, mark options={fill=white, line width=0.5pt}] coordinates {(-5.893,4.9141) (-6.6328,47.587) (-7.3757,49.675) (-8.0102,50.449) (-8.605,51.081) (-9.2458,51.543) (-9.9258,51.732) (-10.723,51.998) (-11.744,52.233) (-13.209,52.355) (-16.325,52.384)};
+\addlegendentry{Narrowband design}
+\addplot[cred, densely dotted, line width=0.8pt] coordinates {(-5.893,5.128) (-6.6328,64.674) (-7.3757,68.463) (-8.0102,70.09) (-8.605,71.33) (-9.2458,72.363) (-9.9258,72.853) (-10.723,73.24) (-11.744,73.473) (-13.209,73.715) (-16.325,73.805)};
+\addlegendentry{Narrowband, as modeled}
+\addplot[cgreen, mark=triangle*, mark size=1.4pt, mark repeat=2, mark options={fill=white, line width=0.5pt}] coordinates {(-7.0718,2.7044) (-7.4336,21.963) (-7.8282,26.117) (-8.2685,28.918) (-8.7639,31.154) (-9.3347,33.196) (-10.004,35.172) (-10.82,37.232) (-11.88,39.639) (-13.395,42.862) (-16.325,52.384)};
+\addlegendentry{Heuristic split}
+\addplot[cpurple, densely dotted, line width=0.8pt] coordinates {(-5.893,4.9141) (-6.0727,7.2875) (-6.2612,9.661) (-6.4593,12.034) (-6.668,14.408) (-6.8887,16.781) (-7.1228,19.155) (-7.372,21.528) (-7.6385,23.902) (-7.9249,26.275) (-8.2346,28.649) (-8.5718,31.022) (-8.9419,33.396) (-9.3525,35.769) (-9.8139,38.143) (-10.341,40.516) (-10.957,42.89) (-11.701,45.263) (-12.646,47.637) (-13.963,50.01) (-16.325,52.384)};
+\addlegendentry{Time-sharing}
+\addplot[black!75, dashed, line width=0.8pt] coordinates {(-5.8838,0) (-5.8838,1000)};
+\addlegendentry{Sensing bound}
+\node[anchor=south west, font=\fontsize{6.4}{7.6}\selectfont, black!55] at (rel axis cs:0.020,0.040) {$N_{\mathrm{MC}}=100$};
+\end{axis}\end{tikzpicture}
+\end{document}

@@ -1,0 +1,64 @@
+\documentclass[border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{pgfplots.groupplots}
+\definecolor{cblue}{HTML}{4477AA}
+\definecolor{cred}{HTML}{EE6677}
+\definecolor{cgreen}{HTML}{228833}
+\definecolor{cyellow}{HTML}{CCBB44}
+\definecolor{ccyan}{HTML}{66CCEE}
+\definecolor{cpurple}{HTML}{AA3377}
+\definecolor{cgrey}{HTML}{BBBBBB}
+\definecolor{corange}{HTML}{EE7733}
+\definecolor{cteal}{HTML}{44AA99}
+
+\pgfplotsset{
+  isac/.style={
+    width=1.24in, height=0.80in,
+    scale only axis,
+    tick label style={font=\fontsize{7.1}{8.4}\selectfont},
+    label style={font=\fontsize{8.2}{9.6}\selectfont},
+    legend style={font=\fontsize{6.4}{7.5}\selectfont, draw=black!30,
+                  fill=white, fill opacity=0.62, text opacity=1,
+                  inner sep=1.4pt, row sep=-1.2pt},
+    axis line style={line width=0.35pt, black!65},
+    tick style={line width=0.32pt, black!65},
+    grid style={line width=0.25pt, black!14},
+    major grid style={line width=0.25pt, black!14},
+    every axis plot/.append style={line width=0.7pt},
+    xlabel near ticks, ylabel near ticks,
+    grid=major,
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=0.44in}, isac]
+\nextgroupplot[xlabel={(a)~~Antennas $M$}, ylabel={Sum rate (bps/Hz)}, legend pos=north west, legend cell align=left, legend columns=1, xmode=log, log basis x=2, xtick={8,16,32,64}, xticklabels={8,16,32,64}, legend columns=2]
+\addplot[draw=none, fill=cred, fill opacity=0.18, forget plot] coordinates {(8,18.314) (16,24.944) (32,32.489) (64,40.116) (64,41.72) (32,34.037) (16,26.452) (8,19.665)} \closedcycle;
+\addplot[draw=none, fill=cblue, fill opacity=0.18, forget plot] coordinates {(8,19.747) (16,26.9) (32,34.773) (64,42.6) (64,44.184) (32,36.316) (16,28.4) (8,21.1)} \closedcycle;
+\addplot[draw=none, fill=cgreen, fill opacity=0.18, forget plot] coordinates {(8,20.376) (16,27.786) (32,35.884) (64,43.898) (64,45.477) (32,37.427) (16,29.282) (8,21.725)} \closedcycle;
+\addplot[draw=none, fill=cpurple, fill opacity=0.18, forget plot] coordinates {(8,20.627) (16,28.177) (32,36.43) (64,44.601) (64,46.177) (32,37.973) (16,29.67) (8,21.974)} \closedcycle;
+\addplot[cred, mark=*, mark size=1.25pt, mark options={fill=white, line width=0.5pt}] coordinates {(8,18.99) (16,25.698) (32,33.263) (64,40.918)};
+\addlegendentry{$\eta=0.3$}
+\addplot[cblue, mark=square*, mark size=1.25pt, mark options={fill=white, line width=0.5pt}] coordinates {(8,20.424) (16,27.65) (32,35.545) (64,43.392)};
+\addlegendentry{$\eta=0.5$}
+\addplot[cgreen, mark=triangle*, mark size=1.25pt, mark options={fill=white, line width=0.5pt}] coordinates {(8,21.05) (16,28.534) (32,36.655) (64,44.688)};
+\addlegendentry{$\eta=0.7$}
+\addplot[cpurple, mark=diamond*, mark size=1.25pt, mark options={fill=white, line width=0.5pt}] coordinates {(8,21.3) (16,28.924) (32,37.202) (64,45.389)};
+\addlegendentry{$\eta=0.9$}
+\nextgroupplot[xlabel={(b)~~$\log\det(\mathbf{J})$ (nats)}, ylabel={Sum rate (bps/Hz)}, legend pos=south west, legend cell align=left]
+\addplot[draw=none, fill=cred, fill opacity=0.18, forget plot] coordinates {(-7.7253,28.198) (-7.1648,28.161) (-6.6853,28.05) (-6.2413,27.846) (-5.8074,27.505) (-5.3622,26.925) (-4.8804,25.841) (-4.3262,23.31) (-3.7377,4.6523) (-3.7377,5.0474) (-4.3262,24.809) (-4.8804,27.335) (-5.3622,28.416) (-5.8074,28.994) (-6.2413,29.333) (-6.6853,29.535) (-7.1648,29.646) (-7.7253,29.682)} \closedcycle;
+\addplot[draw=none, fill=cblue, fill opacity=0.18, forget plot] coordinates {(-15.361,28.23) (-14.114,28.149) (-13.126,27.921) (-12.262,27.527) (-11.46,26.9) (-10.679,25.885) (-9.8756,24.087) (-9.0417,20.331) (-8.3593,3.5934) (-8.3593,3.819) (-9.0417,21.866) (-9.8756,25.599) (-10.679,27.39) (-11.46,28.4) (-12.262,29.024) (-13.126,29.416) (-14.114,29.642) (-15.361,29.722)} \closedcycle;
+\addplot[draw=none, fill=cgreen, fill opacity=0.18, forget plot] coordinates {(-23.1,28.238) (-21.097,28.109) (-19.59,27.763) (-18.325,27.186) (-17.193,26.3) (-16.128,24.921) (-15.114,22.662) (-14.14,18.341) (-13.473,3.3832) (-13.473,3.6042) (-14.14,19.872) (-15.114,24.197) (-16.128,26.442) (-17.193,27.815) (-18.325,28.695) (-19.59,29.267) (-21.097,29.61) (-23.1,29.737)} \closedcycle;
+\addplot[cred, mark=*, mark size=1.25pt, mark repeat=2, mark options={fill=white, line width=0.5pt}] coordinates {(-7.7253,28.94) (-7.1648,28.903) (-6.6853,28.793) (-6.2413,28.59) (-5.8074,28.25) (-5.3622,27.671) (-4.8804,26.588) (-4.3262,24.059) (-3.7377,4.8499)};
+\addlegendentry{$Q=1$}
+\addplot[cblue, mark=square*, mark size=1.25pt, mark repeat=2, mark options={fill=white, line width=0.5pt}] coordinates {(-15.361,28.976) (-14.114,28.896) (-13.126,28.669) (-12.262,28.276) (-11.46,27.65) (-10.679,26.637) (-9.8756,24.843) (-9.0417,21.099) (-8.3593,3.7062)};
+\addlegendentry{$Q=2$}
+\addplot[cgreen, mark=triangle*, mark size=1.25pt, mark repeat=2, mark options={fill=white, line width=0.5pt}] coordinates {(-23.1,28.987) (-21.097,28.86) (-19.59,28.515) (-18.325,27.941) (-17.193,27.057) (-16.128,25.682) (-15.114,23.429) (-14.14,19.107) (-13.473,3.4937)};
+\addlegendentry{$Q=3$}
+\end{groupplot}\end{tikzpicture}
+\end{document}

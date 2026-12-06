@@ -1,0 +1,10 @@
+# Versions the reported results were produced with.
+numpy>=1.26
+scipy>=1.11
+torch==2.8.0            # CUDA build; the code also runs on CPU (ISAC_DEVICE=cpu)
+cvxpy==1.8.2
+clarabel>=0.9           # interior-point solver used for every reported bound
+scs>=3.2                # recorded fallback only
+matplotlib>=3.8         # legacy plotting; the paper's figures are TikZ/PGFPlots
+# Optional, only for the ray-traced validation (sim/exp_deepmimo.py):
+# deepmimo==4.0.0       # scenario files are fetched separately from deepmimo.net

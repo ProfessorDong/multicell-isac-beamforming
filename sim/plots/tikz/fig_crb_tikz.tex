@@ -1,0 +1,47 @@
+\documentclass[border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{pgfplots.groupplots}
+\definecolor{cblue}{HTML}{4477AA}
+\definecolor{cred}{HTML}{EE6677}
+\definecolor{cgreen}{HTML}{228833}
+\definecolor{cyellow}{HTML}{CCBB44}
+\definecolor{ccyan}{HTML}{66CCEE}
+\definecolor{cpurple}{HTML}{AA3377}
+\definecolor{cgrey}{HTML}{BBBBBB}
+\definecolor{corange}{HTML}{EE7733}
+\definecolor{cteal}{HTML}{44AA99}
+
+\pgfplotsset{
+  isac/.style={
+    width=2.40in, height=0.86in,
+    scale only axis,
+    tick label style={font=\fontsize{7.1}{8.4}\selectfont},
+    label style={font=\fontsize{8.2}{9.6}\selectfont},
+    legend style={font=\fontsize{6.4}{7.5}\selectfont, draw=black!30,
+                  fill=white, fill opacity=0.62, text opacity=1,
+                  inner sep=1.4pt, row sep=-1.2pt},
+    axis line style={line width=0.35pt, black!65},
+    tick style={line width=0.32pt, black!65},
+    grid style={line width=0.25pt, black!14},
+    major grid style={line width=0.25pt, black!14},
+    every axis plot/.append style={line width=0.7pt},
+    xlabel near ticks, ylabel near ticks,
+    grid=major,
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[isac, xlabel={Sum rate (bps/Hz)}, ylabel={$\sqrt{\mathrm{CRB}_q}$ (m)}, legend pos=north west, legend cell align=left, ytick={10,12,14,16,18,20}, yticklabel style={/pgf/number format/fixed}]
+\addplot[draw=none, fill=cblue, fill opacity=0.16, forget plot] coordinates {(3.5544,9.0125) (19.551,9.5716) (23.534,10.299) (25.534,11.038) (26.724,11.791) (27.5,12.577) (28.029,13.426) (28.395,14.371) (28.641,15.465) (28.789,16.806) (28.842,18.586) (28.842,19.949) (28.789,18.183) (28.641,16.846) (28.395,15.752) (28.029,14.795) (27.5,13.938) (26.724,13.133) (25.534,12.361) (23.534,11.605) (19.551,10.856) (3.5544,10.28)} \closedcycle;
+\addplot[draw=none, fill=cred, fill opacity=0.16, forget plot] coordinates {(3.5544,8.7451) (19.551,9.3107) (23.534,10.041) (25.534,10.78) (26.724,11.541) (27.5,12.342) (28.029,13.212) (28.395,14.177) (28.641,15.3) (28.789,16.674) (28.842,18.497) (28.842,19.847) (28.789,18.019) (28.641,16.638) (28.395,15.501) (28.029,14.521) (27.5,13.634) (26.724,12.81) (25.534,12.028) (23.534,11.266) (19.551,10.513) (3.5544,9.9285)} \closedcycle;
+\addplot[cblue, mark=*, mark size=1.3pt, mark options={fill=white, line width=0.5pt}] coordinates {(3.5544,9.6293) (19.551,10.199) (23.534,10.939) (25.534,11.685) (26.724,12.446) (27.5,13.242) (28.029,14.098) (28.395,15.047) (28.641,16.145) (28.789,17.484) (28.842,19.26)};
+\addlegendentry{Target 1}
+\addplot[cred, mark=square*, mark size=1.3pt, mark options={fill=white, line width=0.5pt}] coordinates {(3.5544,9.3294) (19.551,9.9068) (23.534,10.649) (25.534,11.4) (26.724,12.173) (27.5,12.986) (28.029,13.864) (28.395,14.84) (28.641,15.97) (28.789,17.348) (28.842,19.175)};
+\addlegendentry{Target 2}
+\end{axis}\end{tikzpicture}
+\end{document}

@@ -1,0 +1,96 @@
+# ---------------------------------------------------------------------------
+# Private files kept beside the code; not distributed.
+# ---------------------------------------------------------------------------
+*eviewer*.pdf
+*ecision*etter*
+
+# ---------------------------------------------------------------------------
+# Third-party copyright.  refs/ holds published papers and complete textbooks
+# (Van Trees, Pukelsheim, Boyd, Li & Stoica, Ehrgott, Willis), 416 MB of
+# material we have no right to redistribute.  Cited in the paper; not shipped.
+# ---------------------------------------------------------------------------
+refs/
+
+# Third-party dataset, separately licensed: fetch from deepmimo.net.
+deepmimo_scenarios
+deepmimo_scenarios/
+
+# Archives and snapshots of superseded drafts
+*.zip
+backup_*/
+*submission*/
+*.pre_*
+*.orig
+*.bak
+
+# LaTeX build products
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Scratch renders and debug images (regenerable)
+*.png
+sim/plots/tikz/*.aux
+sim/plots/tikz/*.log
+
+# Partial checkpoints of long runs
+*_partial.npz
+*_v1.npz
+
+# Assistant/session workflow files and internal working notes, not artifacts
+# of the paper.
+CLAUDE.md
+MEMORY.md
+.claude/
+PROJECT_STATUS.md
+bibliography_audit.md
+ParetoISAC_reference_verification.txt
+
+# Draft fragments superseded by ParetoISAC.tex
+appendixD_adaptive.tex
+theorem2_adaptive.tex
+sensing_metric.tex
+pareto_claims.tex
+
+# Figures the paper does not use (the paper embeds three)
+fig_antennas.pdf
+fig_baseline_rzf.pdf
+fig_beampattern.pdf
+fig_convergence.pdf
+fig_cooperation.pdf
+fig_eta_vs_eps.pdf
+fig_heatmap.pdf
+fig_mono_bi.pdf
+fig_overhead.pdf
+fig_targets.pdf
+fig_trace_metric.pdf
+
+# Stale run leftovers and parallel-run intermediates (regenerable)
+*.npz.raced
+*.npz.n50
+sim/results/shards/
+
+# Manuscript source and typeset output are not distributed here; the figures
+# regenerate from sim/plots/tikz/gen_tikz.py and the arrays in sim/results/.
+ParetoISAC.tex
+ParetoISAC.pdf
+fig_*.pdf
+sim/results/figures/
+
+# Personal files: never publish a reproducible handwritten signature; the
+# author's photograph and biography appear only in the typeset paper.
+Signature.jpg
+*ignature*.jpg
+*ignature*.png
+dong_photo.jpg
+dong_biography.txt
