@@ -1,5 +1,5 @@
 """
-baseline_babu.py -- the coordinated multi-cell ISAC precoder of
+baseline_babu.py: the coordinated multi-cell ISAC precoder of
 
     N. Babu, C. Masouros, C. B. Papadias and Y. C. Eldar, "Precoding for
     multi-cell ISAC: From coordinated beamforming to coordinated multipoint
@@ -7,29 +7,37 @@ baseline_babu.py -- the coordinated multi-cell ISAC precoder of
 
 implemented as a baseline for this paper's model.
 
-What is taken from [11]
------------------------
+What is taken from Babu et al.
+------------------------------
 Their block-level CoMP design, problem (P2), maximizes a weighted combination
 of a sensing term and the minimum communication SINR subject to a per-BS power
 budget, lifts w w^H to W >= 0 to convexify, bounds the sensing term by a Schur
 complement, solves the result as an SDP, and recovers beamformers by an
-eigendecomposition of the optimal W.  All five of those elements are used here.
+eigendecomposition of the optimal W.  The lifting, the power budget, the SDP
+and the eigendecomposition are used here, the last with a fallback that
+preserves feasibility (see ``_extract``), and the Schur complement serves the
+"crb" criterion of item 5.  The rest is adapted as follows.
 
 What is deliberately changed, and why
 -------------------------------------
-1.  THE MODEL IS OURS, NOT THEIRS.  The FIM entering the sensing constraint is
-    this paper's corrected monostatic+bistatic FIM, built from the same
-    ``fim_bilinear_terms`` used everywhere else, with the same prior, power
-    budget, channels and noise.  Running their design against their own sensing
-    model would compare two models and two algorithms at once, and since the
-    corrected model is one of this paper's contributions that comparison would
-    be rigged.  Holding the model fixed isolates the design method.
+1.  THE MODEL IS OURS, NOT THEIRS.  The FIM in the sensing objective is this
+    paper's monostatic and bistatic FIM J, built by ``fim_bilinear_terms``
+    (sim/fim.py) from the system's own geometry and link budget, with the same
+    prior, power budget, channels and noise; it agrees to machine precision
+    with ``ISACSystem.compute_fim``, which scores every design.  Running their
+    design against their own sensing model would compare two models and two
+    algorithms at once, and since the model is one of this paper's
+    contributions that comparison would be rigged.  Holding the model fixed
+    isolates the design method.
 
 2.  PER-CELL ASSOCIATION.  Their CoMP mode has every BS serve every user
     (joint transmission).  Our system model associates each user with one BS,
     so their variable w_k in C^{JM} is replaced by our w_{b,k} in C^M.  Their
-    bistatic inter-cell sensing -- the part that distinguishes CoMP from their
-    CBF mode -- is retained in full, since our FIM already carries it.
+    bistatic inter-cell sensing, which distinguishes CoMP from their CBF mode,
+    is kept and extended: they treat the departure angle of a bistatic echo as
+    a nuisance parameter, so a bistatic link informs only the arrival angle,
+    whereas our FIM also credits the departure angle and fuses the echoes of
+    every receiving BS.
 
 3.  PERFECT CSI.  Their delta = 0 case, which they state explicitly.  This
     paper assumes perfect CSI; comparing against their robust variant would
@@ -40,25 +48,31 @@ What is deliberately changed, and why
     obtained by solving at rho = 1 and rho = 0, and the coupling between gamma
     and the interference makes (P2) nonconvex, which they handle by alternating
     optimization.  For a FIXED gamma the SINR constraints are linear in W and
-    the whole problem is a single convex SDP, and sweeping gamma traces exactly
-    the same (sensing, gamma) tradeoff set that sweeping rho would.  This is
-    favourable to the baseline: it removes any dependence on their
-    normalization heuristic and on the convergence of their alternating loop.
+    the whole problem is a single convex SDP.  Fixing gamma is the
+    epsilon-constraint method: it reaches every (sensing, gamma) point that a
+    weighted sum over rho reaches, and also those that a weighted sum misses
+    where the tradeoff is nonconvex.  This is favourable to the baseline: it
+    removes any dependence on their normalization heuristic and on the
+    convergence of their alternating loop.
 
 5.  SENSING SCALAR.  Their parameter is a scalar angle, for which "minimize the
     maximum CRB" and "maximize the minimum Fisher information" coincide.  Ours
-    is a 2-D position, where they do not.  We take their objective as written in
-    words -- minimize the maximum CRB -- with CRB_q = tr([J^-1]_q), which is
-    this paper's own definition (Section II-C) and what Fig. 2 plots.  It is
+    is a 2-D position, where they do not.  criterion="crb" takes their
+    objective as stated in words, minimizing the maximum CRB, with
+    CRB_q = tr([J^-1]_q), the paper's per-target position-error proxy.  It is
     rendered exactly, not approximated, by their Schur-complement device:
 
         U_q >= S_q J(W)^-1 S_q^T   <=>   [[U_q, S_q], [S_q^T, J(W)]] >= 0,
 
     with S_q the 2 x 2Q selector of target q, so minimizing max_q tr(U_q) is an
-    SDP.  Note this makes the baseline A-optimal where we are D-optimal, which
-    is the comparison Section II-C already reports on its own terms.
+    SDP.  This variant makes the baseline A-optimal (per target) where our
+    design is D-optimal.  The paper reports criterion="logdet", which gives the
+    baseline our objective log det J(W), so that it is judged on the axis it
+    optimizes.
 
-Run with:  python -m sim.baseline_babu --n_mc 1000
+The paper's baseline points come from sim/exp_main.py, which calls
+``babu_point`` with criterion="logdet" on every realization.  A stand-alone
+sweep runs with:  python -m sim.baseline_babu --n_mc 1000
 """
 
 import argparse
@@ -101,14 +115,17 @@ def babu_point(sys_obj, gamma_min, solver=None, verbose=False, criterion="crb",
                tlim=20.0):
     """One point of the baseline curve, at SINR floor ``gamma_min`` (linear).
 
-    Returns (sum_rate, logdet_J, status).  The pair is evaluated on the RANK-ONE
-    beamformers recovered from the SDP, using this paper's own rate and sensing
-    functions, so it is an achievable point and not a bound.
+    Returns (sum_rate, logdet_J, status, rank_ratio, min_sinr, power_excess),
+    the last three as described in ``_extract``.  Rate and sensing are
+    evaluated on the RANK-ONE beamformers recovered from the SDP, using this
+    paper's own rate and sensing functions, so they form an achievable point
+    and not a bound.
 
-    ``criterion`` selects the sensing objective: "crb" is [11] as written,
-    minimizing the largest per-target CRB; "logdet" gives the baseline our own
-    D-optimal criterion instead, so that it is not judged on an axis it was
-    never optimizing.  Both are reported.
+    ``criterion`` selects the sensing objective: "crb" follows the objective
+    Babu et al. state, minimizing the largest per-target CRB; "logdet" gives
+    the baseline our own D-optimal criterion instead, so that it is not judged
+    on an axis it was never optimizing.  The paper reports "logdet"
+    (sim/exp_main.py).
 
     Everything is solved in NORMALIZED units.  In physical units the SINR
     constraints compare quantities of order sigma^2 = 2e-12 W against a
@@ -159,7 +176,8 @@ def babu_point(sys_obj, gamma_min, solver=None, verbose=False, criterion="crb",
     if criterion == "logdet":
         obj = cp.Maximize(cp.log_det(Jn))
     else:
-        # (49a): per-target CRB epigraph by Schur complement, min over the max.
+        # criterion "crb": per-target CRB epigraph by their Schur-complement
+        # device, (49a); minimize the largest.
         u = cp.Variable()
         for q in range(Q):
             S = np.zeros((2, dim))
@@ -210,30 +228,37 @@ def babu_point(sys_obj, gamma_min, solver=None, verbose=False, criterion="crb",
 def _extract(sys_obj, W, K, B, fallback=True):
     """Rank-one recovery from the lifted covariances.
 
-    [11, Sec. IV] recovers the principal eigenvector.  That can destroy the very
-    SINR constraint the covariance was built to satisfy: for
-    W = diag(0.99, 0.01), h = e_2 and sigma^2 = 0.01 the relaxed SINR is 1 while
-    the scaled principal eigenvector attains 0, even though a feasible rank-one
-    point exists.  Retaining most of the trace is therefore no evidence of
-    feasibility, and 1.55 percent of our principal-eigenvector recoveries do miss
-    the floor.
+    Babu et al. recover the principal eigenvector (end of their Sec. III-A).
+    That can destroy the very SINR constraint the covariance was built to
+    satisfy: for W = diag(0.99, 0.01), h = e_2 and sigma^2 = 0.01 the relaxed
+    SINR is 1 while the scaled principal eigenvector attains 0, even though a
+    feasible rank-one point exists.  Retaining most of the trace is therefore
+    no evidence of feasibility; in an earlier iteration of the system model,
+    1.55 percent of the principal-eigenvector recoveries missed the floor.
 
-    When that happens we fall back to
+    When the principal eigenvector keeps less than 99 percent of the intended
+    signal power h^H W h, we fall back to
 
         w_hat = W h / sqrt(h^H W h),      h the intended user's channel,
 
-    which satisfies |h^H w_hat|^2 = h^H W h exactly and w_hat w_hat^H <= W, the
-    latter because W - w_hat w_hat^H = W^{1/2} (I - u u^H) W^{1/2} >= 0 for the
-    unit vector u = W^{1/2} h / ||W^{1/2} h||.  It therefore preserves the
-    intended signal power and cannot increase interference to any other user or
-    any base station's transmit power, so it preserves feasibility of every
-    relaxed SINR constraint.  It does NOT preserve sensing information, which is
-    re-evaluated on the recovered design like everything else.
+    the rank-one construction of Liu et al. (IEEE Trans. Signal Process. 70,
+    2022, Thm. 4, eqs. (47)-(48)) and of Hua et al. (IEEE Trans. Veh. Technol.
+    72(8), 2023, eq. (34b)).  It satisfies |h^H w_hat|^2 = h^H W h exactly and
+    w_hat w_hat^H <= W, the latter because
+    W - w_hat w_hat^H = W^{1/2} (I - u u^H) W^{1/2} >= 0 for the unit vector
+    u = W^{1/2} h / ||W^{1/2} h||.  It therefore preserves the intended signal
+    power and cannot increase interference to any other user or any base
+    station's transmit power, so it preserves feasibility of every relaxed SINR
+    constraint.  Those designs move the remainder W - w_hat w_hat^H into a
+    dedicated radar covariance; with data-only waveforms it is dropped, so the
+    fallback does NOT preserve sensing information, which is re-evaluated on
+    the recovered design like everything else.
 
-    Also returns the worst per-beam ratio lambda_max / trace over the beams
-    that actually carry power.  A ratio near one means the relaxation returned
-    a rank-one solution and the recovery is lossless, so any shortfall of the
-    baseline is a property of its formulation and not of the rounding.
+    Also returns the worst per-beam ratio ||w_hat||^2 / tr(W) (lambda_max /
+    tr(W) for the principal eigenvector) over the beams that carry power.  A
+    ratio near one means the relaxation returned a rank-one solution and the
+    recovery is lossless, so any shortfall of the baseline is a property of
+    its formulation and not of the rounding.
     """
     import torch
     from sim.run_gpu import device
@@ -278,7 +303,7 @@ def _sinr_feasible(sys_obj, gamma_min, tlim=8.0):
     """Is the common SINR floor attainable at all?
 
     This does not involve the sensing objective, so it is tested on the
-    constraints alone -- a far cheaper problem than the full design SDP, which
+    constraints alone, a far cheaper problem than the full design SDP, which
     is what makes the bisection affordable.
     """
     import cvxpy as cp
@@ -311,10 +336,11 @@ def _sinr_feasible(sys_obj, gamma_min, tlim=8.0):
 def gamma_max(sys_obj, criterion="logdet", lo_db=-30.0, hi_db=40.0, iters=7):
     """Largest feasible common SINR floor, by bisection in dB.
 
-    The max-min formulation of [11] is infeasible above some floor that depends
-    on the realization, and that limit is what caps the sum rate the baseline
-    can reach.  Sweeping a fixed grid would therefore compare different seeds at
+    A common SINR floor is infeasible above a level that depends on the
+    realization, and that limit is what caps the sum rate the baseline can
+    reach.  Sweeping a fixed grid would therefore compare different seeds at
     different points of their own feasible range; we sweep relative to this.
+    Feasibility does not involve sensing, so ``criterion`` is not used.
     """
     lo, hi = lo_db, hi_db
     if not _sinr_feasible(sys_obj, 10 ** (lo / 10)):
@@ -328,8 +354,8 @@ def gamma_max(sys_obj, criterion="logdet", lo_db=-30.0, hi_db=40.0, iters=7):
 def curve(sys_obj, n_pts=9, span_db=24.0, criterion="logdet"):
     """Baseline tradeoff curve for one realization.
 
-    Returns (sensing, rate, gamma_db) arrays, swept from ``span_db`` below the
-    feasibility limit up to it.
+    Returns (sensing, rate, gamma_db, rank_ratio, min_sinr, power_excess)
+    arrays, swept from ``span_db`` below the feasibility limit to 1 dB below it.
     """
     gmax = gamma_max(sys_obj, criterion=criterion)
     if not np.isfinite(gmax):
