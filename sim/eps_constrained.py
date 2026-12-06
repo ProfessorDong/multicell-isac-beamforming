@@ -1,5 +1,5 @@
 """
-eps_constrained.py -- Direct epsilon-constrained SCA with multistart and
+eps_constrained.py: direct epsilon-constrained SCA with multistart and
 dominance filtering.
 
 Motivation
@@ -52,8 +52,13 @@ is concave with a convex feasible set.  Two facts make the method work:
 The subproblem is solved by bisection on the multiplier lambda >= 0 of the
 sensing constraint, which reduces each inner solve to the same closed-form
 update used by the weighted-sum algorithm, with (c_com, c_sen) = (1, lambda) and
-proximal weight rho = lambda * L.  As lambda -> infinity the solution returns to
-w^t, so the bisection always brackets.
+proximal weight rho = lambda * L.  As lambda -> infinity the solution tends not
+to w^t but to the maximizer of Utilde_sen over the power constraints, w^t + q^t/L
+scaled back onto each BS's budget, where
+Utilde_sen >= Utilde_sen(w^t) = U_sen(w^t) >= eps.  So a large enough lambda is
+feasible and the bisection brackets, unless that maximum is exactly eps (which
+needs U_sen(w^t) = eps at a maximizer of the minorizer); if the bracket fails,
+the loop doubles L and retries.
 
 Run with:  python -m sim.eps_constrained
 """
@@ -177,8 +182,10 @@ def eps_constrained_sca(sys, eps, w_init, L0=1.0, max_iter=100, tol=1e-6,
                     if hi > lam_max:
                         break
                 if not grew:
-                    # Should not happen: lam -> inf returns w -> w^t, which is
-                    # feasible.  Shrink the trust region and retry.
+                    # Rare: lam -> inf tends to the maximizer of the sensing
+                    # minorizer, which meets eps (see the module docstring),
+                    # but the expanding bracket gives up at lam_max.  Shrink
+                    # the trust region and retry.
                     L *= 2.0
                     n_bt += 1
                     continue

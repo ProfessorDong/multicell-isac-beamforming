@@ -257,6 +257,9 @@ def convergence():
     S = {v: np.stack([[z[f"e{j}_{v}_stats"] for j in range(11)] for z in Z]) for v in V}
     T = {v: np.stack([[z[f"e{j}_{v}_T"] for j in range(11)] for z in Z]) for v in V}
     _head("Convergence and the cost of certification, Section V-E and Remark 5", N)
+    # The fixed variants skip the acceptance test (exp_convergence.run_alg), so
+    # their "failed tests" are zero by construction, not measured; their
+    # decreasing steps are measured.
     for v in V:
         s, tt = S[v], T[v].sum(-1)
         sh = np.median((T[v] / np.maximum(tt[..., None], 1e-12)).reshape(-1, 6), 0)

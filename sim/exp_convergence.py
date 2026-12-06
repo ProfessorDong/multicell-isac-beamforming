@@ -1,5 +1,5 @@
 """
-exp_convergence.py -- convergence, cost of the certified proximal parameter,
+exp_convergence.py: convergence, cost of the certified proximal parameter,
 and stationarity of the returned designs.
 
 Algorithm 1 is re-implemented here with timers around each of its steps (the
@@ -8,10 +8,13 @@ variants from the same MRT start:
   adaptive : Algorithm 1, rho_0 = 0.1, acceptance test f(w+) >= g(w+; w, rho),
              rho doubled on failure and carried forward;
   fixed    : rho = 0.1 throughout and every trial accepted (no test);
-  fixed_hi : rho = RHO_HI throughout and every trial accepted, a parameter
-             large enough to pass every test we have observed.
+  fixed_hi : rho = RHO_HI throughout and every trial accepted (no test), RHO_HI
+             being eight times the largest rho that any adaptive run under J
+             accepted (0.8, here and in the main study).
 Recorded per run: objective trace, iterations, decreasing steps, accepted rho,
-number of trials and of failed tests, and the time spent in each step:
+number of trials and of failed tests, and the time spent in each step.  The
+fixed variants never evaluate the test, so their failed-test count is zero by
+construction, not a measurement; their decreasing steps are measured.  Steps:
   aux  - MMSE receivers and weights,       grad - FIM inverse and sensing gradient,
   eig  - per-BS eigendecomposition,        upd  - closed-form update with bisection,
   f    - objective at the trial point (needed by the stopping rule anyway),
