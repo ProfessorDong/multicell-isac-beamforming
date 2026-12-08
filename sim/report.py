@@ -272,6 +272,19 @@ def convergence():
               f"{100 * np.mean(s[:, :, 3] > 0):.1f}%; time share " + ", ".join(
                   f"{k} {x:.2f}" for k, x in zip(steps, sh)))
     a = S["adaptive"]
+    # Section V-E quotes per-eta medians: of the time per point, and of the ratio
+    # of each run's time to that of the adaptive run on the same realization.
+    print(f"adaptive: median time per point {1e3 * np.median(a[:, 0, 5]):.1f} ms at eta = 0, "
+          f"{1e3 * np.median(a[:, -1, 5]):.1f} ms at eta = 1")
+    r = np.median(S["fixed"][:, :, 5] / a[:, :, 5], 0)
+    print(f"fixed / adaptive time, median per eta {r.round(3)}: {100 * (1 - r[3:]).min():.1f} to "
+          f"{100 * (1 - r[3:]).max():.1f}% less for eta >= 0.3; {100 * (1 - r[0]):.1f}% less at eta = 0 "
+          f"({1 / r[0]:.2f} times as fast)")
+    cap = 300  # the iteration cap of exp_convergence.run_alg
+    r = np.median(S["fixed_hi"][:, :, 5] / a[:, :, 5], 0)
+    print(f"fixed_hi / adaptive time, median per eta {r.round(2)}: {r.min():.2f} to {r.max():.2f} times; "
+          f"at the {cap}-iteration cap in {100 * np.mean(S['fixed_hi'][:, :2, 0] >= cap):.1f}% of runs "
+          f"for eta <= 0.1")
     for v in ("fixed", "fixed_hi"):
         d = a[:, :, 6] - S[v][:, :, 6]
         print(f"objective, adaptive minus {v}: mean per eta {np.mean(d, 0)}; "
@@ -288,6 +301,8 @@ def convergence():
         tb = np.stack([z["t_bound"] for z in Z])
         print(f"convex bound, time per point: median {np.median(tb):.2f} s (per eta {np.median(tb, 0).round(2)}), "
               f"{np.median(tb) / np.median(a[:, :, 5]):.0f} times the median time of Algorithm 1")
+        rb = np.median(tb / a[:, :, 5], 0)
+        print(f"convex bound / Algorithm 1 time, median per eta {rb.round(1)}: {rb.min():.1f} to {rb.max():.1f} times")
 
 
 # --------------------------------------------------------------------- V-F, Fig. 2(a)
