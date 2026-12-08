@@ -63,7 +63,7 @@ def separability():
     _head("Separability conditions (S1)-(S3), Section V-A", len(R))
     print(f"(S1) holds on every link in {100 * R[:, 0].mean():.1f}% of realizations")
     smax, smed = R[:, 3].max(), np.median(R[:, 3])
-    print(f"per-sample echo SNR: max {smax:.2f}, median of per-realization max {smed:.3f}; "
+    print(f"per-sample echo SNR: max {smax:.3f}, median of per-realization max {smed:.3f}; "
           f"noise floor raised by at most {10 * np.log10(1 + smax):.1f} dB, "
           f"typically {10 * np.log10(1 + smed):.1f} dB")
     print(f"direct path {10 * np.log10(R[0, 6]):.1f} dB above per-sample noise; "
@@ -151,7 +151,7 @@ def main():
         # a failed test at rho/2 means rho/2 < (1 - eta) C_sen (Remark 4)
         fail = A[f"{tag}_n_backtrack"][:, :-1] > 0
         lb = np.where(fail, 0.5 * A[f"{tag}_rho_final"][:, :-1] / (1.0 - E11[None, :-1]), 0.0)
-        print(f"   lower bound on C_sen from the failed tests: {lb.max():.2f} "
+        print(f"   lower bound on C_sen from the failed tests: {lb.max():.4f} "
               f"(at eta = {E11[int(np.argmax(lb.max(0)))]:.1f})")
         tt = A[f"{tag}_t_total"]
         print(f"   time per operating point, median: {np.median(tt[:, 0]):.3f} s at eta=0, "
@@ -215,10 +215,13 @@ def tightness():
                            np.mean(fb - f0), np.max(fb - f0))
             cells.append(st)
             g, t, inr = st[1.0][:3]
-            row.append(f"{g:6.3f} ({t:5.3f}) {inr:6.1f} dB")
+            row.append(f"{g:6.4f} ({t:6.4f}) {inr:6.1f} dB")
         rows.append(f"{P} dBm: " + " | ".join(row))
     print("eta=1: gap (interference term) mean INR, ISD 250 | 500 | 1000 m")
     print("\n".join(rows))
+    inr0 = A["P40_isd500"][:, 2, 4]                           # the setup of Section V-A, eta = 1
+    print(f"median INR at 40 dBm and ISD 500 m (the setup of Section V-A), eta=1: "
+          f"{np.median(10 * np.log10(inr0)):.1f} dB")
     print(f"eta=0: largest mean gap {max(c[0.0][0] for c in cells):.3f} nat")
     sh = [c[1.0][1] / c[1.0][0] for c in cells]
     print(f"interference term / gap at eta=1: {100 * min(sh):.0f} to {100 * max(sh):.0f}%")
@@ -271,7 +274,8 @@ def convergence():
     a = S["adaptive"]
     for v in ("fixed", "fixed_hi"):
         d = a[:, :, 6] - S[v][:, :, 6]
-        print(f"objective, adaptive minus {v}: mean per eta {np.mean(d, 0)}")
+        print(f"objective, adaptive minus {v}: mean per eta {np.mean(d, 0)}; "
+              f"largest single difference {np.abs(d).max():.4f}")
     R1 = np.stack([[z[f"e{j}_adaptive_res"] for j in range(11)] for z in Z])
     print(f"relative first-order residual at the returned designs: median {np.median(R1[:, :, 1]):.1e}, "
           f"max {R1[:, :, 1].max():.1e}")
@@ -339,12 +343,12 @@ def robustness():
     print("gain full - none with perfect CSI at eta 0.2/0.5/0.8:", P.mean(0)[[2, 5, 8]])
     dm = max(np.abs(g(f"csi{x}_full", f"csi{x}_none").mean(0) - P.mean(0)).max() for x in (-20, -10, -5))
     print(f"largest change of the mean gain under NMSE -20/-10/-5 dB, any eta: {dm:.3f}")
-    print("rate at eta=1, full cooperation: perfect CSI", round(float(A["full"][:, -1, 0].mean()), 2),
-          "| NMSE -20/-10/-5 dB", [round(float(A[f"csi{x}_full"][:, -1, 0].mean()), 2) for x in (-20, -10, -5)])
+    print("rate at eta=1, full cooperation: perfect CSI", round(float(A["full"][:, -1, 0].mean()), 1),
+          "| NMSE -20/-10/-5 dB", [round(float(A[f"csi{x}_full"][:, -1, 0].mean()), 1) for x in (-20, -10, -5)])
     for p in (10, 30, 50):
         Gn, Ga = g(f"assoc{p}_nominal", "none"), g(f"assoc{p}_aware", "none")
         print(f"p_a = {p / 100}: gain at eta 0.2/0.5/0.8 {Gn.mean(0)[[2, 5, 8]]}, smallest over eta "
-              f"{Gn.mean(0).min():.2f}; expected-FIM design changes it by {(Ga - Gn).mean(0).min():+.3f} "
+              f"{Gn.mean(0).min():.3f}; expected-FIM design changes it by {(Ga - Gn).mean(0).min():+.3f} "
               f"to {(Ga - Gn).mean(0).max():+.3f}; positive in {100 * np.mean(Gn > 0):.0f}% of cases")
 
 
@@ -410,6 +414,12 @@ def predicted_state_eq():
                   f"{100 * gain.mean() / loss.mean():.0f}% of the loss; median sqrt(CRB) under J_eq: J_eq-design "
                   f"{np.median(R[:, :, nom, rme]):.1f} m, expected-J_eq {np.median(R[:, :, rob, rme]):.1f}, J-design "
                   f"{np.median(Jn[..., rme]):.1f}, positions known {np.median(R[:, :, orc, rme]):.1f}")
+            if e == 0:                                          # the expected-J design is run at eta = 0 only
+                vj = R[:, :, rob, le] - R[:, :, jrob, le]
+                mv, hv = _ci(vj.mean(1))
+                print(f"    expected-J_eq minus expected-J design under J_eq at the truth {mv:+.2f} +- {hv:.2f}, "
+                      f"positive in {100 * np.mean(vj > 0):.0f}% of draws; median sqrt(CRB) under J_eq: expected-J "
+                      f"{np.median(R[:, :, jrob, rme]):.1f} m")
 
 
 def estimation():
@@ -465,8 +475,8 @@ def scaling():
     _head("Scaling, Section V-I", N)
     print("M = 8/16/32/64 at eta=0.5: rate", M[:, :, 1, 0].mean(0), "| median sqrt(CRB)",
           np.median(M[:, :, 1, 3], 0), "| optimism", (M[:, :, 1, 1] - M[:, :, 1, 2]).mean(0))
-    print("optimism over all M and eta: range", (M[..., 1] - M[..., 2]).mean(0).min().round(2),
-          "to", (M[..., 1] - M[..., 2]).mean(0).max().round(2))
+    print("optimism over all M and eta: range", (M[..., 1] - M[..., 2]).mean(0).min().round(3),
+          "to", (M[..., 1] - M[..., 2]).mean(0).max().round(3))
     for Q in (1, 2, 3):
         x, lp = A[f"Q{Q}"], A[f"Q{Q}_logdet_prior"]
         print(f"Q={Q} at eta=0: information per target beyond the prior "
