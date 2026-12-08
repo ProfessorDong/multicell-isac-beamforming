@@ -33,10 +33,10 @@
     grid=major,
   }
 }
-
+\pgfplotsset{isac/.append style={legend style={font=\fontsize{7.1}{8.3}\selectfont}}}
 \begin{document}
 \begin{tikzpicture}
-\begin{axis}[isac, xlabel={Sensing utility $\log\det\mathbf{J}$ (nats)}, ylabel={Sum rate (bps/Hz)}, ymin=1.70, ymax=75.30, legend cell align=left, legend columns=3, legend image code/.code={\draw[mark repeat=2, mark phase=2, #1] plot coordinates {(0cm,0cm) (0.19cm,0cm) (0.38cm,0cm)};}, legend style={at={(0.5,-0.36)}, anchor=north, draw=none, fill=none, column sep=3pt}]
+\begin{axis}[isac, xlabel={Sensing utility $\log\det\mathbf{J}$ (nats)}, ylabel={Sum rate (bps/Hz)}, ymin=1.70, ymax=75.30, legend cell align=left, legend columns=3, legend image code/.code={\draw[mark repeat=2, mark phase=2, #1] plot coordinates {(0cm,0cm) (0.19cm,0cm) (0.38cm,0cm)};}, legend style={at={(0.458,-0.347)}, anchor=north, draw=none, fill=none, column sep=3pt}]
 \addplot[draw=none, fill=cblue, fill opacity=0.16, forget plot] coordinates {(-5.893,4.6652) (-6.6003,55.995) (-7.252,59.385) (-7.8338,60.68) (-8.3831,61.689) (-8.9292,62.439) (-9.5433,63.021) (-10.249,63.291) (-11.207,63.518) (-12.658,63.734) (-15.813,63.847) (-15.813,68.366) (-12.658,68.255) (-11.207,68.111) (-10.249,67.88) (-9.5433,67.551) (-8.9292,67.049) (-8.3831,66.318) (-7.8338,65.255) (-7.252,63.869) (-6.6003,60.408) (-5.893,5.1838)} \closedcycle;
 \addplot[cblue, line width=1.0pt, mark=square, mark size=1.1pt, mark repeat=2, mark options={fill=white, line width=0.5pt}] coordinates {(-5.893,4.9141) (-6.6003,58.209) (-7.252,61.638) (-7.8338,62.994) (-8.3831,64.026) (-8.9292,64.77) (-9.5433,65.31) (-10.249,65.611) (-11.207,65.84) (-12.658,66.027) (-15.813,66.133)};
 \addlegendentry{Wideband design}

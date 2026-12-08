@@ -33,7 +33,7 @@
     grid=major,
   }
 }
-
+\pgfplotsset{isac/.append style={legend style={font=\fontsize{7.1}{8.3}\selectfont}}}
 \begin{document}
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=1 by 2, vertical sep=0.50in}, isac, xmin=-16.2, xmax=-7.0, ymin=0.54, ymax=31.0]
@@ -46,7 +46,7 @@
 \addplot[forget plot, cpurple, densely dotted, line width=0.8pt] coordinates {(-7.5719,2.8365) (-7.7364,4.0721) (-7.9081,5.3076) (-8.0877,6.5431) (-8.2761,7.7787) (-8.4741,9.0142) (-8.6827,10.25) (-8.9032,11.485) (-9.137,12.721) (-9.386,13.956) (-9.6521,15.192) (-9.938,16.427) (-10.247,17.663) (-10.583,18.899) (-10.952,20.134) (-11.361,21.37) (-11.82,22.605) (-12.344,23.841) (-12.955,25.076) (-13.694,26.312) (-14.636,27.547)};
 \addplot[forget plot, corange, dashed, mark=diamond*, mark size=1.4pt, mark repeat=2, mark options={solid, fill=white, line width=0.5pt}] coordinates {(-14.629,27.438) (-14.489,26.7) (-14.004,24.792) (-13.148,21.943) (-12.059,18.297) (-10.983,14.135) (-10.131,9.9606) (-9.571,6.3601) (-9.2605,3.7527) (-9.1204,2.2828) (-9.0847,1.8504)};
 \node[anchor=south west, font=\fontsize{6.4}{7.6}\selectfont, black!55] at (rel axis cs:0.020,0.050) {$N_{\mathrm{MC}}=1000$};
-\nextgroupplot[xlabel={(b)~~Sensing utility $\log\det\mathbf{J}_{\mathrm{eq}}$ (nats)}, ylabel={Sum rate (bps/Hz)}, legend cell align=left, legend columns=3, legend style={at={(0.5,-0.40)}, anchor=north, draw=none, fill=none, column sep=4pt}]
+\nextgroupplot[xlabel={(b)~~Sensing utility $\log\det\mathbf{J}_{\mathrm{eq}}$ (nats)}, ylabel={Sum rate (bps/Hz)}, legend cell align=left, legend columns=3, legend style={at={(0.468,-0.377)}, anchor=north, draw=none, fill=none, column sep=4pt}]
 \addplot[draw=none, fill=cred, fill opacity=0.16, forget plot] coordinates {(-10.205,2.798) (-8.7204,17.567) (-9.2006,21.792) (-9.831,23.891) (-10.479,25.131) (-11.132,25.927) (-11.801,26.464) (-12.499,26.829) (-13.25,27.071) (-14.091,27.213) (-15.096,27.263) (-15.096,27.836) (-14.091,27.786) (-13.25,27.644) (-12.499,27.403) (-11.801,27.039) (-11.132,26.504) (-10.479,25.709) (-9.831,24.471) (-9.2006,22.374) (-8.7204,18.144) (-10.205,2.8742)} \closedcycle;
 \addplot[draw=none, fill=cblue, fill opacity=0.16, forget plot] coordinates {(-7.7322,4.0596) (-8.2027,17.802) (-8.888,21.813) (-9.556,23.846) (-10.207,25.067) (-10.855,25.864) (-11.519,26.409) (-12.221,26.788) (-12.992,27.045) (-13.892,27.203) (-15.096,27.263) (-15.096,27.836) (-13.892,27.776) (-12.992,27.617) (-12.221,27.361) (-11.519,26.983) (-10.855,26.44) (-10.207,25.643) (-9.556,24.426) (-8.888,22.391) (-8.2027,18.373) (-7.7322,4.178)} \closedcycle;
 \addplot[cred, line width=1.0pt, mark=o, mark size=1.2pt, mark repeat=2, mark options={fill=white, line width=0.5pt}] coordinates {(-10.205,2.8365) (-8.7204,17.854) (-9.2006,22.083) (-9.831,24.179) (-10.479,25.418) (-11.132,26.213) (-11.801,26.749) (-12.499,27.114) (-13.25,27.355) (-14.091,27.498) (-15.096,27.547)};

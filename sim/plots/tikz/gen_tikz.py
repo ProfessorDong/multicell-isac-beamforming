@@ -67,6 +67,12 @@ def _fontstyle(fs):
             % (t, t * 1.18, l, l * 1.17, g, g * 1.17))
 
 
+def _legendfont(fs):
+    """Per-figure override of the legend font size alone (tick and label sizes unchanged)."""
+    return (r"\pgfplotsset{isac/.append style={legend style={font=\fontsize{%.1f}{%.1f}\selectfont}}}"
+            % (fs, fs * 1.17))
+
+
 def _fmt(x, y, prec=5):
     return " ".join("(%.*g,%.*g)" % (prec, a, prec, b) for a, b in zip(x, y))
 
@@ -262,11 +268,13 @@ def fig_tradeoff():
             + "\n".join(pa) + "\n" + _note(N, at=(0.02, 0.05, "south west")) + "\n"
             r"\nextgroupplot[xlabel={(b)~~Sensing utility $\log\det\mathbf{J}_{\mathrm{eq}}$ (nats)},"
             r" ylabel={Sum rate (bps/Hz)}, legend cell align=left, legend columns=3,"
-            r" legend style={at={(0.5,-0.40)}, anchor=north, draw=none, fill=none,"
+            r" legend style={at={(0.468,-0.377)}, anchor=north, draw=none, fill=none,"
             r" column sep=4pt}]" "\n"
             + "\n".join(pb) + "\n"
             r"\end{groupplot}\end{tikzpicture}")
-    return write("fig_pareto_tikz", body, w="2.86in", h="0.86in")
+    # The legend is set at the tick-label size and placed so that the figure keeps
+    # the width and height it has in the manuscript.
+    return write("fig_pareto_tikz", body, w="2.86in", h="0.86in", extra=_legendfont(7.1))
 
 
 # ----------------------------------------------------------------- Fig. 2
@@ -314,17 +322,17 @@ def fig_cooperation():
             r" legend cell align=left, legend columns=2,"
             r" legend image code/.code={\draw[mark repeat=2, mark phase=2, #1] plot coordinates"
             r" {(0cm,0cm) (0.19cm,0cm) (0.38cm,0cm)};},"
-            r" legend style={at={(0.5,-0.42)}, anchor=north, draw=none, fill=none, column sep=2pt,"
-            r" font=\fontsize{5.9}{6.9}\selectfont}]" "\n"
+            r" legend style={at={(0.5,-0.4035)}, anchor=north, draw=none, fill=none, column sep=2pt,"
+            r" font=\fontsize{6.4}{7.5}\selectfont}]" "\n"
             r"\nextgroupplot[xlabel={(a)~~$\log\det\mathbf{J}_{\mathrm{eq}}$ (nats)},"
-            r" ylabel={Sum rate (bps/Hz)}, legend style={at={(0.38,-0.42)}}]" "\n"
+            r" ylabel={Sum rate (bps/Hz)}, legend style={at={(0.38,-0.4035)}}]" "\n"
             + "\n".join(La) + "\n" + _note(Na, at=(0.03, 0.04, "south west"), fsz=5.9) + "\n"
             r"\nextgroupplot[xlabel={(b)~~Weight $\eta$}, ylabel={Gain (nats)}, xmin=0, xmax=1,"
-            r" legend style={at={(0.60,-0.42)}}]" "\n"
+            r" legend style={at={(0.565,-0.4035)}}]" "\n"
             + "\n".join(Lb) + "\n" + _note(Nb, at=(0.03, 0.04, "south west"), fsz=5.9) + "\n"
             r"\end{groupplot}\end{tikzpicture}")
     return write("fig_cooperation_tikz", body, w="1.16in", h="0.86in",
-                 extra=_fontstyle((6.4, 7.4, 5.9)))
+                 extra=_fontstyle((6.4, 7.4, 6.4)))
 
 
 # ----------------------------------------------------------------- Fig. 3
@@ -361,10 +369,10 @@ def fig_deepmimo():
             r" legend cell align=left, legend columns=3,"
             r" legend image code/.code={\draw[mark repeat=2, mark phase=2, #1] plot coordinates"
             r" {(0cm,0cm) (0.19cm,0cm) (0.38cm,0cm)};},"
-            r" legend style={at={(0.5,-0.36)}, anchor=north, draw=none, fill=none, column sep=3pt}]" "\n"
+            r" legend style={at={(0.458,-0.347)}, anchor=north, draw=none, fill=none, column sep=3pt}]" "\n"
             + "\n".join(L) + "\n" + _note(N, at=(0.02, 0.04, "south west")) + "\n"
             r"\end{axis}\end{tikzpicture}")
-    return write("fig_pareto_deepmimo_tikz", body, w="2.86in", h="1.02in")
+    return write("fig_pareto_deepmimo_tikz", body, w="2.86in", h="1.02in", extra=_legendfont(7.1))
 
 
 if __name__ == "__main__":
