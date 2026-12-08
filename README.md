@@ -3,9 +3,10 @@
 Code and result arrays for the paper of the same title by Liang Dong (Baylor
 University).
 
-Every number in the paper is computed from arrays saved under `sim/results/`.
-The tables below map each figure, table and claim to the script that produces
-it and the directory it writes, and
+Every number in the paper is computed from arrays saved under `sim/results/`,
+except the numerical check of the closed-form FIM, which `sim/validate_fim.py`
+prints. The tables below map each figure, table and claim to the script that
+produces it and the directory it writes, and
 
 ```bash
 python -m sim.report            # or: python -m sim.report tightness centering ...
@@ -70,7 +71,7 @@ Table I compares related studies and involves no computation.
 | Claim | Script | Results |
 |---|---|---|
 | Closed-form FIM equals numerical differentiation of the measurement mean | `validate_fim.py` | printed |
-| Separability conditions (S1) to (S3) on every simulated geometry | `exp_separability.py` | `separability/` |
+| Separability conditions (S1) to (S3), measured on the 1000 geometries of the main study (the direct-path cancellation of (S3) is assumed, not simulated) | `exp_separability.py` | `separability/` |
 | Analytical bound on the optimism of the known-gain FIM, and its tightness | `exp_optimism.py` | `optimism/` |
 | Weighted sum against the epsilon-constrained variant (Remark 1) | `exp_epsilon.py`, `eps_constrained.py` | `eps_constrained/` |
 | Iterations, run time, and the cost of certifying the proximal parameter | `exp_convergence.py`, `exp_main.py` | `convergence/`, `main/` |
