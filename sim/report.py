@@ -7,8 +7,8 @@ report.py -- the numbers the paper reports, recomputed from the saved arrays.
 Nothing is simulated: only sim/results/ is read.  Each study prints the
 quantities quoted in the part of the paper named in its heading.  Studies:
     separability main optimism centering tightness bound_eq convergence
-    cooperation robustness predicted_state estimation leakage scaling
-    epsilon deepmimo
+    cooperation robustness predicted_state predicted_state_eq estimation leakage
+    scaling epsilon deepmimo
 """
 import os
 import sys
@@ -369,6 +369,49 @@ def predicted_state():
                   f"sensing part {np.mean(bim[:, 1] - bim[:, 0]):+.2f}")
 
 
+def predicted_state_eq():
+    fs = _files("robust_eq")
+    if not fs:
+        return _missing("predicted_state_eq")
+    Z = [np.load(f) for f in fs]
+    O = [np.load(os.path.join(RES, "robust", os.path.basename(f))) for f in fs]
+    _head("Errors in the predicted state under J_eq, Section V-G", len(Z))
+    nom, rob, orc, jnom, jrob, jorc = range(6)                  # designs, as in exp_robust_eq.py
+    lj, le, rme = 0, 1, 3                                       # log det J, log det J_eq, sqrt(CRB) under J_eq
+    pair = max(float(np.abs(z[t][:, jnom, :3] - o[t][:, 0]).max()) for z, o in zip(Z, O)
+               for t in (f"eta{e}_s{s}" for e in (2, 5, 8) for s in (10, 25, 50)))
+    runs = capped = stalled = 0
+    for z in Z:
+        for e in (0, 2, 5, 8):
+            for s in (10, 25, 50):
+                d = z[f"eta{e}_s{s}_diag"]                      # (n_eval, 6, 3): iterations, converged, stalled
+                for i in range(6):
+                    if np.isnan(d[0, i, 0]) or (i in (nom, jnom) and s != 10):
+                        continue                                # a nominal design serves every sigma_e
+                    r = d[:, i] if i in (orc, jorc) else d[:1, i]
+                    runs, capped, stalled = runs + len(r), capped + int(np.sum(r[:, 1] == 0)), stalled + int(r[:, 2].sum())
+    print(f"J-designs recomputed here vs results/robust: largest difference {pair:.1e}; design runs {runs}, "
+          f"stopped at the iteration cap {capped}, stalled {stalled}")
+    for e in (0, 2, 5, 8):
+        for s in (10, 25, 50):
+            t = f"eta{e}_s{s}"
+            R = np.stack([z[t] for z in Z])                     # (N, n_eval, 6 designs, 5 metrics)
+            Jn = R[:, :, jnom]
+            Jo = R[:, :, jorc] if e == 0 else np.stack([o[t] for o in O])[:, :, 2]
+            loss, loss_j = R[:, :, orc, le] - R[:, :, nom, le], Jo[..., lj] - Jn[..., lj]
+            adv, known = R[:, :, nom, le] - Jn[..., le], R[:, :, orc, le] - Jo[..., le]
+            gain = R[:, :, rob, le] - R[:, :, nom, le]
+            m, h = _ci(adv.mean(1))                             # over realizations
+            print(f"eta={e / 10} sigma_e={s:2d} m: loss of the J_eq-design in log det J_eq {loss.mean():.2f} (J-design "
+                  f"in log det J {loss_j.mean():.2f}; larger in {100 * np.mean(loss > loss_j):.0f}% of draws); under J_eq "
+                  f"at the truth, J_eq- minus J-design {m:.2f} +- {h:.2f}, positive in {100 * np.mean(adv > 0):.0f}% "
+                  f"(positions known {known.mean():.2f})")
+            print(f"    expected-J_eq design minus J_eq-design {gain.mean():+.2f}, positive in {100 * np.mean(gain > 0):.0f}%, "
+                  f"{100 * gain.mean() / loss.mean():.0f}% of the loss; median sqrt(CRB) under J_eq: J_eq-design "
+                  f"{np.median(R[:, :, nom, rme]):.1f} m, expected-J_eq {np.median(R[:, :, rob, rme]):.1f}, J-design "
+                  f"{np.median(Jn[..., rme]):.1f}, positions known {np.median(R[:, :, orc, rme]):.1f}")
+
+
 def estimation():
     fs = _files("estimation")
     if not fs:
@@ -494,7 +537,8 @@ def deepmimo():
 
 
 STUDIES = {f.__name__: f for f in (separability, main, optimism, centering, tightness, bound_eq,
-                                   convergence, cooperation, robustness, predicted_state, estimation,
+                                   convergence, cooperation, robustness, predicted_state,
+                                   predicted_state_eq, estimation,
                                    leakage, scaling, epsilon, deepmimo)}
 
 if __name__ == "__main__":

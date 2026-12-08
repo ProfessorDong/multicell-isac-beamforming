@@ -78,6 +78,7 @@ Table I compares related studies and involves no computation.
 | Cooperation with known-gain designs, for comparison | `exp_cooperation.py` | `cooperation/` |
 | Practical estimators against the bounds | `exp_estimation.py` | `estimation/` |
 | Errors in the predicted target state; expected-FIM design | `exp_robust.py` | `robust/` |
+| The same with the designs made and judged under `J_eq`, and at the sensing end | `exp_robust_eq.py` | `robust_eq/` |
 | Interference caused by the sensing part of a beam (Proposition 4) | `exp_leakage.py` | `leakage/` |
 | Scaling in the number of antennas and of targets | `exp_scaling.py` | `scaling/` |
 | Coordinated SDR baseline with an SINR floor, adapted from Babu et al. | `exp_main.py`, `baseline_babu.py` | `main/` |
